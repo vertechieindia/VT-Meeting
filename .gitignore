@@ -23,6 +23,9 @@ coverage/
 services/realtime/bin/
 services/realtime/tmp/
 
+# Local SQLite (dev)
+*.db
+
 # Env (never commit secrets)
 .env
 .env.local
