@@ -1,7 +1,7 @@
 # Cross-language hooks. Install:
 #   pip install pre-commit
 #   pre-commit install --hook-type pre-commit --hook-type pre-push --hook-type commit-msg
-# See docs/hooks.md
+# See docs/project/ENGINEERING.md
 
 fail_fast: true
 

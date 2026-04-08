@@ -1,7 +1,7 @@
 # VT-Meeting
 
 **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md) (branches, commits, PRs, reviews). **CI:**
-[docs/ci.md](docs/ci.md).
+[docs/project/ENGINEERING.md](docs/project/ENGINEERING.md).
 
 Production-oriented **monorepo** for a distributed system: **web** (React/TypeScript), **API**
 (FastAPI), **realtime** (Go), **workers** (Python), plus **contracts**, **infra**, and **scripts**.
@@ -38,13 +38,13 @@ Production-oriented **monorepo** for a distributed system: **web** (React/TypeSc
 ```bash
 make install    # Node workspaces; see Makefile for Python/Go one-liners
 make dev        # Local dev entrypoint (or run each service separately)
-make lint       # npm run lint + boundary script (see docs/linting.md)
+make lint       # npm run lint + boundary script (see docs/project/ENGINEERING.md)
 make format     # npm run format
 make boundaries # Boundary checks only
 make verify     # generate + validate contracts, lint, tests (local CI parity)
 ```
 
-**Lint/format details:** [docs/linting.md](docs/linting.md) (ESLint strict + Prettier, Ruff +
+**Lint/format details:** [docs/project/ENGINEERING.md](docs/project/ENGINEERING.md) (ESLint strict + Prettier, Ruff +
 Black + isort, golangci-lint + gofmt).
 
 ```bash
@@ -63,7 +63,7 @@ python3 -m pip install -r requirements-dev.txt
 pre-commit install --hook-type pre-commit --hook-type pre-push --hook-type commit-msg
 ```
 
-Details: [docs/hooks.md](docs/hooks.md). Config: **`.pre-commit-config.yaml`**.
+Details: [docs/project/ENGINEERING.md](docs/project/ENGINEERING.md). Config: **`.pre-commit-config.yaml`**.
 
 ## Per-service configuration
 
@@ -100,9 +100,8 @@ binary/container with its own lifecycle.
 
 **Contracts at the center:** API and event shapes change through **`shared/contracts`**, not through
 importing another service’s `src`. Regenerate and verify with **`npm run generate:contracts`** /
-**`npm run validate:contracts`** (see [docs/contracts.md](docs/contracts.md)).
+**`npm run validate:contracts`** (see [docs/project/ENGINEERING.md](docs/project/ENGINEERING.md)).
 
 **Blast radius:** Bugs in workers do not compile-link into realtime Go or web.
 
-See `docs/architecture/MASTER_REFERENCE.md` for the full platform architecture (separate from this
-repo skeleton).
+See [docs/project/MASTER_REFERENCE.md](docs/project/MASTER_REFERENCE.md) for the full platform architecture.

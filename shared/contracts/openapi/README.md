@@ -1,6 +1,6 @@
 # OpenAPI contract versions
 
-| Path              | Status      | Owner (see [docs/contracts.md](../../docs/contracts.md)) |
+| Path              | Status      | Owner (see [docs/project/ENGINEERING.md](../../../docs/project/ENGINEERING.md)) |
 | ----------------- | ----------- | -------------------------------------------------------- |
 | `v1/openapi.yaml` | **Current** | FastAPI / HTTP API team                                  |
 

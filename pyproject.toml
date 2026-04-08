@@ -1,6 +1,6 @@
 # Repository-wide Python tooling (Ruff lint, Black format, isort).
 # Run from repo root: ruff check services/api services/workers
-# See docs/linting.md for rationale.
+# See docs/project/ENGINEERING.md for rationale.
 
 [tool.ruff]
 line-length = 100
@@ -29,7 +29,7 @@ ignore = [
 max-complexity = 12
 
 [tool.ruff.lint.pylint]
-# "Too many statements" — proxy for unmaintainable units (see docs/linting.md for line count)
+# "Too many statements" — proxy for unmaintainable units (see docs/project/ENGINEERING.md for line count)
 max-statements = 50
 
 [tool.ruff.lint.per-file-ignores]

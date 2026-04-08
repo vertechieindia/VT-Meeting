@@ -1,4 +1,4 @@
-# CI pipeline — see docs/ci.md. Jobs: contracts (gate) → lint + test (parallel) → aggregate + docker.
+# CI pipeline — see docs/project/ENGINEERING.md. Jobs: contracts (gate) → lint + test (parallel) → aggregate + docker.
 name: CI
 
 on:

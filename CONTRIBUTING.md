@@ -103,7 +103,7 @@ merging.
 
 ### Enforcement
 
-Install **commit-msg** hooks (see [docs/hooks.md](docs/hooks.md)) so locally invalid messages are
+Install **commit-msg** hooks (see [docs/project/ENGINEERING.md](docs/project/ENGINEERING.md)) so locally invalid messages are
 caught before they enter shared history.
 
 ---
@@ -132,7 +132,7 @@ The **`CI`** workflow (`.github/workflows/ci.yml`) runs on every pull request an
 `main`. The **`contracts`** job runs first (**generate** + **`git diff`**, **OpenAPI breaking** via
 **oasdiff** on PRs, **`validate:contracts`**). **`lint`** and **`test`** run in parallel only after
 contracts pass; the aggregate **`CI / Lint, test, contracts`** job is the usual branch-protection
-target. Details: [docs/ci.md](docs/ci.md) and [docs/contracts.md](docs/contracts.md).
+target. Details: [docs/project/ENGINEERING.md](docs/project/ENGINEERING.md).
 
 ### Maintainer / platform settings (GitHub)
 

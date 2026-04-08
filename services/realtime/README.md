@@ -47,7 +47,7 @@ Supported types (schemas under `shared/contracts/schemas/v1/ws/`): `chat.message
 
 1. **LiveKit (recommended for production video):** browsers join rooms via **LiveKit** using JWTs from
    FastAPI (`POST /api/v1/sessions/{id}/livekit-token`). Do **not** send `signal.offer` / `signal.answer`
-   / `signal.ice` through this service for that path — see `docs/media/LIVEKIT.md`.
+   / `signal.ice` through this service for that path — see `docs/project/MEDIA_AND_LIVEKIT.md`.
 2. **Custom SFU adapter (Go-proxied):** `signal.*` is **not** fan-out over Redis like chat. The hub resolves
    `{session_id}:sfu_node` in Redis (with an in-process TTL cache), then POSTs to `REALTIME_SFU_CONTROL_API_URL`
    (see `internal/sfu`). On 5xx / transport errors the cache is invalidated and **one** retry hits Redis again.

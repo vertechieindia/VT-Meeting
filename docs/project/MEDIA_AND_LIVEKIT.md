@@ -40,7 +40,7 @@ curl -sS -o /dev/null -w "%{http_code}" http://127.0.0.1:7880/
 
 ## Web app
 
-`apps/web` includes a minimal **MediaCall** demo: paste an access token from `POST /api/v1/auth/login`, set a room id, click **Connect**.
+`apps/web` provides a **Join** screen (session id + access token from `POST /api/v1/auth/login`) and a **Call** screen with video grid, controls, and reactions. LiveKit connection logic lives in **`MediaCall`** (compact mode — no legacy debug panel).
 
 Install client SDK (already in `package.json`):
 
