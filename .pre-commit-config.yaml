@@ -1,0 +1,104 @@
+# Cross-language hooks. Install:
+#   pip install pre-commit
+#   pre-commit install --hook-type pre-commit --hook-type pre-push --hook-type commit-msg
+# See docs/hooks.md
+
+fail_fast: true
+
+default_install_hook_types: [pre-commit, pre-push, commit-msg]
+
+default_language_version:
+  python: python3
+
+repos:
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v3.0.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+        args: [--verbose]
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-merge-conflict
+      - id: check-yaml
+        exclude: ^shared/contracts/proto/v1/buf\.yaml$
+      - id: check-json
+      - id: check-added-large-files
+        args: ['--maxkb=512']
+
+  - repo: https://github.com/pre-commit/mirrors-prettier
+    rev: v3.4.2
+    hooks:
+      - id: prettier
+        types_or: [javascript, jsx, ts, tsx, json, yaml, markdown, html, css]
+        exclude: ^(package-lock\.json|node_modules/|apps/web/dist/|apps/web/src/generated/)
+
+  - repo: https://github.com/PyCQA/isort
+    rev: 5.13.2
+    hooks:
+      - id: isort
+        files: ^services/(api|workers)/.*\.py$
+
+  - repo: https://github.com/psf/black
+    rev: 24.10.0
+    hooks:
+      - id: black
+        files: ^services/(api|workers)/.*\.py$
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.6
+    hooks:
+      - id: ruff
+        name: ruff check
+        args: [--fix]
+        files: ^services/(api|workers)/.*\.py$
+
+  - repo: local
+    hooks:
+      - id: eslint-web
+        name: eslint (web)
+        entry: npx eslint --fix
+        language: system
+        files: ^apps/web/.*\.(ts|tsx)$
+        pass_filenames: true
+
+      - id: gofmt-realtime
+        name: gofmt (realtime)
+        entry: bash scripts/gofmt-staged.sh
+        language: system
+        files: ^services/realtime/.*\.go$
+        pass_filenames: true
+
+      - id: golangci-lint-realtime
+        name: golangci-lint (realtime)
+        entry: bash scripts/pre-commit-golangci.sh
+        language: system
+        files: ^services/realtime/.*\.go$
+        pass_filenames: true
+
+      - id: buf-lint-proto-v1-optional
+        name: buf lint (proto v1, skip if buf missing)
+        entry: bash -c 'if command -v buf >/dev/null 2>&1; then cd shared/contracts/proto/v1 && buf lint; else echo "buf not installed; skipping proto lint"; fi'
+        language: system
+        files: ^shared/contracts/proto/v1/.*\.proto$
+        pass_filenames: false
+
+      - id: npm-test
+        name: npm test (if present)
+        entry: npm run test --if-present
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+        always_run: true
+
+      - id: validate-contracts
+        name: validate contracts (if changed)
+        entry: bash scripts/validate-contracts.sh
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+        always_run: true

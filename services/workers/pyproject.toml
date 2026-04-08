@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vt-workers"
+version = "0.0.0"
+description = "VT-Meeting background workers"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "pydantic-settings>=2.6",
+]
+
+[project.optional-dependencies]
+dev = [
+  "ruff>=0.8",
+  "black>=24",
+  "isort>=6",
+  "import-linter>=2.0",
+]
+
+[project.scripts]
+vt-workers = "vt_workers.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.importlinter]
+root_package = "vt_workers"
+
+[[tool.importlinter.contracts]]
+name = "Workers do not import API package"
+type = "forbidden"
+source_modules = ["vt_workers"]
+forbidden_modules = ["vt_api"]

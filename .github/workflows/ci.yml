@@ -1,0 +1,303 @@
+# CI pipeline — see docs/ci.md. Jobs: contracts (gate) → lint + test (parallel) → aggregate + docker.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contracts:
+    name: Contracts (generate, validate, breaking)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout (full history for buf breaking)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements-dev.txt
+            pyproject.toml
+            services/api/pyproject.toml
+            services/workers/pyproject.toml
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+          cache-dependency-path: services/realtime/go.sum
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+          pip install -e "services/api[dev]" -e "services/workers[dev]"
+
+      - name: Go mod download
+        working-directory: services/realtime
+        run: go mod download
+
+      - name: Install oasdiff
+        run: |
+          go install github.com/tufin/oasdiff@v1.10.0
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Set up buf
+        uses: bufbuild/buf-setup-action@v1
+        with:
+          version: 1.47.2
+
+      - name: Ensure contracts generated (committed artifacts match FastAPI + codegen)
+        run: |
+          npm run generate:contracts
+          git diff --exit-code || (
+            echo "::error::Contracts out of date. Run: npm run generate:contracts && git add shared/contracts/openapi/v1/openapi.yaml apps/web/src/generated/openapi/schema.d.ts"
+            exit 1
+          )
+
+      - name: OpenAPI semantic report (changelog + diff vs PR base)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: bash scripts/run_openapi_semantic_report.sh
+
+      - name: OpenAPI breaking check (vs PR base)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: bash scripts/check_openapi_breaking.sh
+
+      - name: Validate contracts (OpenAPI drift, JSON Schema, buf, generated TS)
+        env:
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
+        run: npm run validate:contracts
+
+      - name: WS JSON Schema evolution (no new required fields vs base)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: bash scripts/check_ws_schema_required_evolution.sh
+
+      - name: Job summary — OpenAPI changelog excerpt
+        if: github.event_name == 'pull_request' && always()
+        run: |
+          if [ -f artifacts/oasdiff/changelog.yaml ]; then
+            echo "### OpenAPI changelog (excerpt vs base)" >> "$GITHUB_STEP_SUMMARY"
+            echo '```yaml' >> "$GITHUB_STEP_SUMMARY"
+            head -n 80 artifacts/oasdiff/changelog.yaml >> "$GITHUB_STEP_SUMMARY" || true
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            echo "Full reports: workflow **Artifacts** → \`contracts\`." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Prepare artifact paths
+        if: always()
+        run: mkdir -p artifacts/oasdiff
+
+      - name: Upload contract artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: contracts
+          if-no-files-found: warn
+          path: |
+            shared/contracts
+            artifacts/oasdiff
+            apps/web/src/generated/openapi
+
+  lint:
+    name: Lint & format
+    runs-on: ubuntu-latest
+    needs: [contracts]
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements-dev.txt
+            services/api/pyproject.toml
+            services/workers/pyproject.toml
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+          cache-dependency-path: services/realtime/go.sum
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Install Python dependencies (lint tools)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+          pip install -e "services/api[dev]" -e "services/workers[dev]"
+
+      - name: Go mod download
+        working-directory: services/realtime
+        run: go mod download
+
+      - name: Lint JavaScript / TypeScript
+        run: npm run lint:js
+
+      - name: Block manual API Response interfaces
+        run: npm run check:web-api-types
+
+      - name: Lint Python
+        run: npm run lint:py
+
+      - name: Format check (Prettier + isort + Black)
+        run: npm run format:check
+
+      - name: golangci-lint (Go)
+        uses: golangci/golangci-lint-action@v6
+        with:
+          version: v1.62.0
+          working-directory: services/realtime
+          args: --timeout=5m
+
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    needs: [contracts]
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements-dev.txt
+            services/api/pyproject.toml
+            services/workers/pyproject.toml
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.23'
+          cache-dependency-path: services/realtime/go.sum
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+          pip install -e "services/api[dev]" -e "services/workers[dev]"
+
+      - name: Go mod download
+        working-directory: services/realtime
+        run: go mod download
+
+      - name: Test API (pytest)
+        working-directory: services/api
+        run: pytest -q
+
+      - name: Test Go
+        working-directory: services/realtime
+        run: go test ./...
+
+  ci:
+    name: Lint, test, contracts
+    runs-on: ubuntu-latest
+    needs: [contracts, lint, test]
+    if: success()
+    steps:
+      - run: echo "All required jobs passed."
+
+  docker:
+    name: Build Docker images (no push)
+    runs-on: ubuntu-latest
+    needs: [ci]
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build web image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infra/docker/Dockerfile.node
+          push: false
+          tags: vt-meeting-web:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build API image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infra/docker/Dockerfile.python
+          push: false
+          build-args: |
+            SERVICE_PATH=services/api
+            PYTHON_MODULE=vt_api
+          tags: vt-meeting-api:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build workers image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infra/docker/Dockerfile.python
+          push: false
+          build-args: |
+            SERVICE_PATH=services/workers
+            PYTHON_MODULE=vt_workers
+          tags: vt-meeting-workers:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build realtime image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./infra/docker/Dockerfile.go
+          push: false
+          tags: vt-meeting-realtime:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

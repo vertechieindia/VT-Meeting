@@ -1,0 +1,8 @@
+node_modules
+dist
+coverage
+**/.pytest_cache
+**/__pycache__
+package-lock.json
+requirements*.txt
+apps/web/src/generated

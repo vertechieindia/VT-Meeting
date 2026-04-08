@@ -1,0 +1,1 @@
+"""Session aggregate (future)."""

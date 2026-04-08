@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vt-meeting.local/schemas/v1/ws/chat.message.v1.json",
+  "title": "ChatMessageV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "version", "payload"],
+  "properties": {
+    "type": {
+      "type": "string",
+      "const": "chat.message"
+    },
+    "version": {
+      "type": "string",
+      "const": "v1",
+      "description": "Protocol version; must match the schemas/vN folder served by the backend."
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["session_id", "client_message_id", "body", "sent_at_ms"],
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "client_message_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 16000
+        },
+        "sent_at_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

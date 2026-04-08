@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vt-meeting.local/schemas/v1/ws/media.reconnect_required.v1.json",
+  "title": "MediaReconnectRequiredV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "version", "payload"],
+  "properties": {
+    "type": { "type": "string", "const": "media.reconnect_required" },
+    "version": { "type": "string", "const": "v1" },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["session_id", "generation", "reason"],
+      "properties": {
+        "session_id": { "type": "string", "minLength": 1 },
+        "generation": { "type": "integer", "minimum": 0 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 128 }
+      }
+    }
+  }
+}

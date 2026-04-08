@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vt-api"
+version = "0.0.0"
+description = "VT-Meeting HTTP API (FastAPI)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "pydantic-settings>=2.6",
+  "pydantic[email]>=2.0",
+  "jsonschema>=4.23",
+  "sqlalchemy[asyncio]>=2.0",
+  "asyncpg>=0.29",
+  "aiosqlite>=0.20",
+  "alembic>=1.13",
+  "passlib[argon2]>=1.7",
+  "redis>=5.0",
+  "python-jose[cryptography]>=3.3",
+  "livekit-api>=1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "ruff>=0.8",
+  "black>=24",
+  "isort>=6",
+  "import-linter>=2.0",
+  "pytest>=8.0",
+  "pytest-asyncio>=0.24",
+  "pytest-cov>=6.0",
+  "httpx>=0.27",
+  "pyyaml>=6.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.coverage.run]
+source = ["vt_api"]
+branch = true
+omit = ["*/tests/*"]
+
+[tool.coverage.report]
+exclude_lines = ["pragma: no cover", "if TYPE_CHECKING:"]
+
+[tool.importlinter]
+root_package = "vt_api"
+
+[[tool.importlinter.contracts]]
+name = "API does not import workers or realtime"
+type = "forbidden"
+source_modules = ["vt_api"]
+forbidden_modules = ["vt_workers"]

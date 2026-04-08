@@ -1,0 +1,45 @@
+{
+  "name": "vt-meeting",
+  "private": true,
+  "description": "Root workspace: web app + shared lint/format tooling.",
+  "workspaces": [
+    "apps/web"
+  ],
+  "scripts": {
+    "lint": "npm run lint:js && npm run check:web-api-types && npm run lint:py && npm run lint:go",
+    "lint:js": "eslint apps/web",
+    "check:web-api-types": "bash scripts/check_manual_api_response_interfaces.sh",
+    "check:openapi-breaking": "bash scripts/check_openapi_breaking.sh",
+    "lint:py": "python3 -m ruff check services/api services/workers",
+    "lint:go": "bash scripts/lint-go.sh",
+    "lint:fix": "npm run lint:fix:js && npm run lint:fix:py && npm run lint:fix:go",
+    "lint:fix:js": "eslint apps/web --fix",
+    "lint:fix:py": "python3 -m ruff check --fix services/api services/workers && python3 -m isort services/api services/workers && python3 -m black services/api services/workers",
+    "lint:fix:go": "bash scripts/lint-go-fix.sh",
+    "format": "npm run format:js && npm run format:py && npm run format:go",
+    "format:js": "prettier --write .",
+    "format:py": "python3 -m isort services/api services/workers && python3 -m black services/api services/workers",
+    "format:go": "gofmt -w services/realtime",
+    "format:check": "prettier --check . && python3 -m isort --check-only services/api services/workers && python3 -m black --check services/api services/workers",
+    "test": "npm run test:api && npm run test:go",
+    "test:api": "cd services/api && python3 -m pytest -q",
+    "test:go": "cd services/realtime && go test ./...",
+    "generate:contracts": "bash scripts/generate_contracts.sh",
+    "validate:contracts": "bash scripts/validate_contracts.sh",
+    "verify": "npm run generate:contracts && npm run validate:contracts && npm run lint && npm run test",
+    "report:openapi-semantic": "bash scripts/run_openapi_semantic_report.sh"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "eslint": "^9.17.0",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "eslint-plugin-react-refresh": "^0.4.16",
+    "globals": "^15.14.0",
+    "prettier": "^3.4.2",
+    "typescript": "~5.7.2",
+    "typescript-eslint": "^8.18.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

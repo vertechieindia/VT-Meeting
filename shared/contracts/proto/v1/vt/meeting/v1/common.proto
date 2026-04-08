@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package vt.meeting.v1;
+
+// Baseline messages for buf lint / breaking checks in CI.
+// Replace or extend as real gRPC services are added.
+message PingRequest {
+  string trace_id = 1;
+}
+
+message PingResponse {
+  string message = 1;
+}

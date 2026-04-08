@@ -1,0 +1,49 @@
+# Repository-wide Python tooling (Ruff lint, Black format, isort).
+# Run from repo root: ruff check services/api services/workers
+# See docs/linting.md for rationale.
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = [".venv", "venv", "dist", "build"]
+
+[tool.ruff.lint]
+# WHY: E/F/pyflakes = correctness; B = bugbear; C90 = cyclomatic complexity;
+# PLR = pylint refactor (statement limits); PERF = perf hints; UP = pyupgrade
+# Note: import sorting is handled by isort (Black-compatible) to match project rules.
+select = [
+  "E",
+  "F",
+  "B",
+  "C90",
+  "PLR",
+  "PERF",
+  "UP",
+]
+ignore = [
+  "PLR0913", # too many arguments — FastAPI handlers may exceed; review case-by-case
+]
+
+[tool.ruff.lint.mccabe]
+# Cyclomatic complexity (aligned with ESLint complexity warning band)
+max-complexity = 12
+
+[tool.ruff.lint.pylint]
+# "Too many statements" — proxy for unmaintainable units (see docs/linting.md for line count)
+max-statements = 50
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["PLR2004"]
+
+[tool.black]
+line-length = 100
+target-version = ["py312"]
+extend-exclude = "/(\n  \\.venv\n  | venv\n  | build\n  | dist\n)/"
+
+[tool.isort]
+profile = "black"
+line_length = 100
+known_first_party = ["vt_api", "vt_workers"]
+# Avoid invoking git when the workspace is not a git clone (CI tarballs, local copies).
+skip_gitignore = false
+src_paths = ["services/api/src", "services/workers/src"]

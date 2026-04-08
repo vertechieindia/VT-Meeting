@@ -1,0 +1,21 @@
+# Local LiveKit for development. Production: use LiveKit Cloud or a HA deployment.
+# Usage: docker compose -f docker-compose.livekit.yml up
+#
+# After start, note the printed dev API key/secret or set:
+#   API_LIVEKIT_URL=ws://127.0.0.1:7880
+#   API_LIVEKIT_API_KEY=devkey
+#   API_LIVEKIT_API_SECRET=<from container logs or livekit docs>
+#
+# Verify: curl -s http://127.0.0.1:7880/ | head -1  (or open LiveKit ports in browser — 404 is OK if TCP open)
+
+services:
+  livekit:
+    image: livekit/livekit-server:latest
+    # --dev generates dev keys; see container logs for key/secret pair.
+    command: --dev --bind 0.0.0.0
+    ports:
+      - "7880:7880" # HTTP / WebSocket
+      - "7881:7881" # RTC over TCP (fallback)
+      - "7882:7882/udp"
+      # RTP / media (narrow range for laptops; widen in prod)
+      - "50000-50100:50000-50100/udp"

@@ -1,0 +1,57 @@
+# Dependencies
+.venv/
+node_modules/
+.pnp
+.pnp.js
+
+# Build
+dist/
+build/
+*.tsbuildinfo
+*.egg-info/
+.eggs/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+coverage/
+
+# Go
+services/realtime/bin/
+services/realtime/tmp/
+
+# Env (never commit secrets)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# IDE
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Generated contracts (optional: commit if team prefers)
+# apps/web/src/generated/openapi/
+# shared/contracts/openapi/v1/openapi.yaml
+
+# Local CI report output
+artifacts/
+
+# Terraform / local kube
+*.kubeconfig

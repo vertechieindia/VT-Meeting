@@ -1,0 +1,4 @@
+# Developer tooling (optional venv: python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements-dev.txt)
+pre-commit>=3.7
+PyYAML>=6
+jsonschema>=4.23

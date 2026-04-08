@@ -1,0 +1,32 @@
+# golangci-lint — run from repo root:
+#   cd services/realtime && golangci-lint run ./...
+# Install: https://golangci-lint.run/welcome/install/
+
+run:
+  timeout: 5m
+  modules-download-mode: readonly
+
+linters:
+  enable:
+    - errcheck
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+    - revive
+    - gocyclo
+    - misspell
+    - unconvert
+    - gosec
+    - gofmt
+
+linters-settings:
+  gocyclo:
+    min-complexity: 12
+
+issues:
+  exclude-rules:
+    - path: _test\.go
+      linters:
+        - errcheck
+        - gosec

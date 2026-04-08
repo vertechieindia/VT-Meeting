@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vt-meeting.local/schemas/v1/ws/signal.ice.v1.json",
+  "title": "SignalIceV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["type", "version", "payload"],
+  "properties": {
+    "type": { "type": "string", "const": "signal.ice" },
+    "version": { "type": "string", "const": "v1" },
+    "payload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["session_id", "candidate"],
+      "properties": {
+        "session_id": { "type": "string", "minLength": 1 },
+        "candidate": { "type": "string", "minLength": 1, "maxLength": 20000 },
+        "sdpMid": { "type": "string", "maxLength": 256 },
+        "sdpMLineIndex": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

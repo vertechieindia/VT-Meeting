@@ -1,0 +1,10 @@
+{
+  "type": "chat.message",
+  "version": "v1",
+  "payload": {
+    "session_id": "sess",
+    "client_message_id": "cid",
+    "body": "hello",
+    "sent_at_ms": 1
+  }
+}
